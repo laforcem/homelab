@@ -1,0 +1,5 @@
+# Restarting k3s leaves running containers up; the API is down for under a minute.
+- name: Restart k3s
+  ansible.builtin.systemd:
+    name: k3s
+    state: restarted

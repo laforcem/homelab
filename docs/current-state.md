@@ -291,6 +291,7 @@ ansible-playbook playbooks/main.yaml
 The `k3s` role:
 
 - Installs k3s with defaults (Traefik, ServiceLB, `local-path-provisioner`) and `--tls-san k3s.lan.$DOMAIN`. That name is a manual AdGuard DNS rewrite to `192.168.40.10`, not tracked in git.
+- Sets kubelet image GC to start at 75% root disk and clean down to 65% (drop-in under `/var/lib/rancher/k3s/agent/etc/kubelet.conf.d/`), below `RootDiskLow`'s 80%. Kubelet's 85/80 defaults let Renovate's monthly image bumps hold the disk above the alert line.
 - Opens ufw for `6443/tcp` (kube API) from the LAN and Tailscale (`100.64.0.0/10`), and `80/tcp` and `443/tcp` from anywhere.
 - Writes the kubeconfig to the operator's `~/.kube/config`, named `starcliff`.
 - Mounts the lab drive at `/mnt/lab` (XFS, by UUID) with no `nofail`: a missing drive fails the mount instead of letting volumes land on the 32 GB root disk.
