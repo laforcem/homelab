@@ -116,12 +116,26 @@ spec:
               path: /ping
               port: 4533
             periodSeconds: 10
+          # Also fails when the file watcher covers fewer folders than exist.
+          # Navidrome's watcher library (rjeczalik/notify) drops errors from
+          # inotify_add_watch, so a start during node boot (2026-11-24) left
+          # 93 of 216 folders silently unwatched and new imports went unseen
+          # until the daily scan. Each watched folder holds one inotify watch
+          # in PID 1 (plus one for /data/plugins), so watches < folders means
+          # some are missing; the restart re-walks the tree.
           livenessProbe:
-            httpGet:
-              path: /ping
-              port: 4533
+            exec:
+              command:
+                - sh
+                - -c
+                - >-
+                  wget -q -O /dev/null http://127.0.0.1:4533/ping &&
+                  w=$(cat /proc/1/fdinfo/* 2>/dev/null | grep -c '^inotify wd') &&
+                  d=$(find /music -type d | wc -l) &&
+                  [ "$w" -ge "$d" ]
             initialDelaySeconds: 30
             periodSeconds: 30
+            timeoutSeconds: 5
           resources:
             requests:
               cpu: 100m
