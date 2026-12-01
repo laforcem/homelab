@@ -3,6 +3,20 @@
   args:
     creates: /usr/local/bin/k3s
 
+# Kubelet's defaults (GC at 85%, down to 80%) sit above RootDiskLow's 80%
+# line, so after Renovate's monthly image bumps the old images stay put and
+# the alert fires. Start GC below the alert instead.
+- name: Start image GC before RootDiskLow fires
+  ansible.builtin.copy:
+    dest: /var/lib/rancher/k3s/agent/etc/kubelet.conf.d/50-image-gc.conf
+    content: |
+      apiVersion: kubelet.config.k8s.io/v1beta1
+      kind: KubeletConfiguration
+      imageGCHighThresholdPercent: 75
+      imageGCLowThresholdPercent: 65
+    mode: "0644"
+  notify: Restart k3s
+
 - name: Install NFS client — kubelet needs mount.nfs for NFS PersistentVolumes
   ansible.builtin.apt:
     name: nfs-common
