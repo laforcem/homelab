@@ -76,7 +76,7 @@ spec:
             limits: {cpu: 200m, memory: 64Mi}
       containers:
         - name: navidrome
-          image: deluan/navidrome:0.64.2
+          image: deluan/navidrome:0.65.0
           ports:
             - containerPort: 4533
           envFrom:

@@ -20,7 +20,7 @@ spec:
         - name: samba
           # Pinned by digest: the exact image vm101 ran (built 2026-06-16, tag
           # `latest`; the project publishes no stable tag for it).
-          image: ghcr.io/servercontainers/samba@sha256:f608b5c5a045a012eb40a15c697dcca2ec19bf779ea47e74af03a1689836c797
+          image: ghcr.io/servercontainers/samba@sha256:40235b97bf0e85f0c1a02abf294c168f375425320af112bb204f8170a6f6801e
           ports:
             - containerPort: 445
           env:
