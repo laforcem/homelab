@@ -1,0 +1,26 @@
+name: mere-medical
+
+# Stateless server: records live in the browser that opens it, so there is
+# no volume and nothing to back up here. Export JSON from the app instead.
+services:
+  app:
+    container_name: mere-medical
+    image: cfu288/mere-medical:2026.11.06
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: America/Denver
+      PUBLIC_URL: https://med.lan.${DOMAIN}
+      # Epic client IDs are public identifiers (the browser receives them),
+      # not secrets. Add them here once the app is registered at fhir.epic.com:
+      # EPIC_SANDBOX_CLIENT_ID_R4: ""
+      # EPIC_CLIENT_ID_R4: ""
+    networks:
+      - caddy-internal
+
+networks:
+  caddy-internal:
+    name: caddy-internal
+    external: true

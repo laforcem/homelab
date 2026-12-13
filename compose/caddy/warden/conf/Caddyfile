@@ -20,6 +20,10 @@
         respond @metrics 404
         reverse_proxy speedtest-tracker:80
     }
+    @med host med.lan.{$DOMAIN}
+    handle @med {
+        reverse_proxy mere-medical:8080
+    }
     @openclaw host openclaw.lan.{$DOMAIN}
     handle @openclaw {
         reverse_proxy 192.168.10.14:18789 {
