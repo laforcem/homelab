@@ -100,6 +100,7 @@ DMZ VLAN 40, k3s. The router forwards ports 80 and 443 here (set in the router G
 | nd-simple-rpc | `presence.music.$DOMAIN` |
 | tandoor | `recipes.$DOMAIN` |
 | audiomuse-ai | None. Warden serves it. |
+| simplefin-bridge | None. Only Actual can reach it. See below. |
 | samba | None. SMB on port 445. |
 | media-backup | None. Nightly CronJob. |
 | pinterest-immich | None. Daily CronJob in the `immich` namespace that mirrors Pinterest boards into Immich albums, dated by save time. The board list and the owning Immich user's API key are in Bitwarden. Its own Kustomization. Needs Pinterest session cookies from Bitwarden; when they expire the run fails with a message saying so. |
@@ -108,6 +109,11 @@ DMZ VLAN 40, k3s. The router forwards ports 80 and 443 here (set in the router G
 - Flux failures alert through Alertmanager like everything else (see Alerting). Flux's own notification-controller sends nothing. The `DOMAIN` reaches manifests through the `flux-vars` Secret, an ExternalSecret.
 - **Flux dashboard**: the Flux Operator's web UI, NodePort `30200` on `chimaera`, limited to warden by a NetworkPolicy and `externalTrafficPolicy: Local`. Warden's Caddy serves it at `flux.lan.$DOMAIN` behind basic auth (user `flux`; hash and password in Bitwarden: `flux_ui_basic_auth_hash`, `flux_ui_password`). The UI runs as one fixed identity that can reconcile, suspend, resume and restart workloads but cannot read Secrets (`k3s/infra/flux/dashboard/web-rbac.yaml`). The NetworkPolicy limits who can reach it to warden's address and the pod network, so the login stops every LAN host except warden: anything running on warden, or tailnet traffic routed through warden, skips it, and any pod can reach the service directly. Replace the shared login with OIDC if an identity provider is ever deployed.
 - Miniflux, Immich, Tandoor and AudioMuse each run their own Postgres.
+- **simplefin-bridge** (`k3s/apps/actual/simplefin-bridge.py`) is the SimpleFIN server Actual syncs from. It passes SimpleFIN's accounts through unchanged and adds one bank linked through Plaid, because Actual allows one SimpleFIN login per budget. If it is down, no account syncs, but nothing already imported is affected.
+  - **Plaid is on the free Trial plan: 10 links ever, and removing one frees nothing.** If the bank needs a new login, Actual flags its accounts and the bridge logs `ITEM_LOGIN_REQUIRED`. Repair the existing link with `plaid link --item <item-id>`; never link the bank again.
+  - Only posted transactions dated on or after `PLAID_SINCE` are returned.
+  - After changing a Bitwarden value, restart the Deployment once the ExternalSecret has refreshed.
+  - **Bypass**: set Actual's `simplefin_accessKey` secret back to `actual_simplefin_access_url` from Bitwarden (`POST /secret` on the Actual server, as the admin). Accounts linked through SimpleFIN keep working; the Plaid ones stop.
 - Media sits on the lab drive (`/mnt/lab`) as local persistent volumes. Navidrome mounts music read-only and rescans on file changes, plus daily. Its liveness probe restarts it when the file watcher covers fewer folders than exist (a start during node boot once left most of the library unwatched).
 - nd-simple-rpc is a Discord Rich Presence companion for Navidrome. Its plugin is installed into Navidrome's `/data/plugins` by an init container. Only its public port is routed; the internal port stays in-cluster.
 - AudioMuse is reached through a NodePort that a NetworkPolicy limits to warden.
@@ -256,7 +262,7 @@ The router isolates VLANs with custom iptables chains (`IOT_FWD`, `DMZ_FWD`, oth
 - **warden → cluster**: warden's Prometheus remote-writes `up`, `container_last_seen` and root-filesystem series to `chimaera`'s Prometheus (receiver on, same NodePort), labels trimmed to `job`, `instance`, `host`, `name`, `mountpoint`, `fstype`, `device`. warden has no Alertmanager; its alerts are evaluated in the cluster.
 - **In-cluster stack** (`k3s/infra/monitoring/`; four Helm releases managed by Flux, see its README): `kube-prometheus-stack` (Prometheus with 10-day retention, Alertmanager, node-exporter, kube-state-metrics; Grafana off), `loki` (14-day retention) and `alloy` (ships container logs to Loki) and `prometheus-blackbox-exporter` (app probes).
 - Prometheus scrapes Traefik, cert-manager and VolSync. VolSync's metrics sit behind an auth proxy, so Prometheus's ServiceAccount is bound to `volsync-metrics-reader` (`k3s/infra/volsync/metrics.*`).
-- **App probes**: blackbox exporter `Probe` objects (`k3s/infra/monitoring/app-probes.probe.yaml`) check Actual, Audiobookshelf, Immich, Miniflux, Navidrome and Tandoor every minute. The `AppDown` alert fires after 5 minutes of failures.
+- **App probes**: blackbox exporter `Probe` objects (`k3s/infra/monitoring/app-probes.probe.yaml`) check Actual, Audiobookshelf, Immich, Miniflux, Navidrome, simplefin-bridge and Tandoor every minute. The `AppDown` alert fires after 5 minutes of failures.
 
 ### Alerting
 

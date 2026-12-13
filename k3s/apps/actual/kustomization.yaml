@@ -11,3 +11,13 @@ resources:
   - replicationsource.yaml
   - restic.externalsecret.yaml
   - service.yaml
+  - simplefin-bridge.deployment.yaml
+  - simplefin-bridge.externalsecret.yaml
+  - simplefin-bridge.networkpolicy.yaml
+  - simplefin-bridge.service.yaml
+
+configMapGenerator:
+  - name: simplefin-bridge-app
+    namespace: actual
+    files:
+      - simplefin-bridge.py
