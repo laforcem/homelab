@@ -178,7 +178,7 @@ flowchart LR
 ### Whole VMs (PBS)
 
 - A sync job (`backups-to-b2`) copies `backups` to the B2 datastore `b2-offsite` (bucket `starcliff-lab`). It never removes vanished snapshots, so only B2's own prune job trims B2.
-- Both datastores keep 7 daily, 4 weekly and 3 monthly snapshots. Prune runs at 05:30 (`backups`) and 05:45 (`b2-offsite`). Garbage collection runs Sundays at 06:30 and 07:00.
+- Both datastores keep 7 daily, 4 weekly and 3 monthly snapshots. Prune runs at 05:30 (`backups`) and 05:45 (`b2-offsite`). Garbage collection, which frees the space prune leaves behind, runs daily at 06:30 (`backups`) and Sundays at 07:00 (`b2-offsite`). Weekly was too rare for `backups`: the disk filled before Sunday and VM backups failed.
 - The B2 bucket lifecycle must be "Keep only the last version of the file". With B2's default, PBS deletions free no space.
 - Healthchecks monitors the vzdump and sync jobs through webhook notifications.
 
