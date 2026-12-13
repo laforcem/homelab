@@ -71,4 +71,4 @@ Passwords and keys live in [Bitwarden Secrets Manager](https://bitwarden.com/pro
 
 To add an app or rebuild the cluster, start with the [cluster guide](k3s/clusters/starcliff/README.md).
 
-This is my working setup, not a template. It won't run elsewhere unchanged, but I hope it gives you ideas for your own.
+This is my working setup, not a template. It won't run elsewhere unchanged.
