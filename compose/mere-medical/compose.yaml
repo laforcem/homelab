@@ -14,8 +14,8 @@ services:
       TZ: America/Denver
       PUBLIC_URL: https://med.lan.${DOMAIN}
       # Epic client IDs are public identifiers (the browser receives them),
-      # not secrets. Add them here once the app is registered at fhir.epic.com:
-      # EPIC_SANDBOX_CLIENT_ID_R4: ""
+      # not secrets. The app is registered at fhir.epic.com.
+      EPIC_SANDBOX_CLIENT_ID_R4: "c1f100ec-792f-4219-84a5-3a825df7726a"
       # EPIC_CLIENT_ID_R4: ""
     networks:
       - caddy-internal
