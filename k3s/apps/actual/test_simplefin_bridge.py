@@ -1,7 +1,9 @@
 """Run: python3 -m unittest test_simplefin_bridge (from this directory)."""
+import http.client
 import importlib.util
 import json
 import pathlib
+import threading
 import unittest
 from decimal import Decimal
 
@@ -139,6 +141,25 @@ class Failures(unittest.TestCase):
     def test_listing_with_both_down_is_an_error(self):
         with self.assertRaises(bridge.SourceError):
             run(FakeNet(plaid_error=bridge.SourceError("x"), upstream_error=bridge.SourceError("y")), START)
+
+
+class Http(unittest.TestCase):
+    def test_answers_http_1_1_and_requires_login(self):
+        """The blackbox probe rejects HTTP/1.0."""
+        bridge.Handler.auth = b"Basic right"
+        server = bridge.ThreadingHTTPServer(("127.0.0.1", 0), bridge.Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        conn = http.client.HTTPConnection(*server.server_address, timeout=5)
+        try:
+            for path, status in [("/healthz", 200), ("/simplefin/accounts", 403)]:
+                conn.request("GET", path)
+                res = conn.getresponse()
+                res.read()
+                self.assertEqual((res.status, res.version), (status, 11))
+        finally:
+            conn.close()
+            server.shutdown()
+            server.server_close()
 
 
 class Payees(unittest.TestCase):
