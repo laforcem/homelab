@@ -177,6 +177,8 @@ def account_set(cfg, query, fetch=http_json, log=print):
 
 
 class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"  # the blackbox probe rejects 1.0
+    timeout = 60  # closes idle keep-alive connections
     cfg = None
     auth = None
 
