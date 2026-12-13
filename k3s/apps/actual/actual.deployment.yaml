@@ -19,6 +19,9 @@ spec:
           image: actualbudget/actual-server:26.12.0
           ports:
             - containerPort: 5006
+          env:
+            - name: ACTUAL_SIMPLEFIN_ALLOWED_NETWORKS
+              value: 10.43.0.50 # simplefin-bridge
           volumeMounts:
             - name: data
               mountPath: /data

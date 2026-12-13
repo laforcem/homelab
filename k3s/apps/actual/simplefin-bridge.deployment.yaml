@@ -1,0 +1,73 @@
+# Lets Actual's Bank Sync button cover a bank that SimpleFIN can't reach. Actual
+# holds one SimpleFIN login per budget, so this merges SimpleFIN's accounts with
+# one bank linked through Plaid (see simplefin-bridge.py). Every bank-synced
+# account goes through it. To bypass it, see docs/current-state.md.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simplefin-bridge
+  namespace: actual
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: simplefin-bridge
+  template:
+    metadata:
+      labels:
+        app: simplefin-bridge
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: simplefin-bridge
+          image: python:3.14.8-alpine
+          command: ["python3", "-I", "/app/simplefin-bridge.py"]
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: simplefin-bridge
+          env:
+            # Nothing older is ever imported from Plaid: the budget was already
+            # reconciled by hand up to here.
+            - name: PLAID_SINCE
+              value: "2026-12-01"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: app
+              mountPath: /app
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
+      volumes:
+        - name: app
+          configMap:
+            name: simplefin-bridge-app

@@ -1,0 +1,23 @@
+# It serves bank data, so only Actual can reach it, plus the app probe and the
+# kubelet's health checks (from the node's cni0 gateway).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: simplefin-bridge-ingress
+  namespace: actual
+spec:
+  podSelector:
+    matchLabels:
+      app: simplefin-bridge
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app: actual }
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: monitoring }
+          podSelector:
+            matchLabels: { app.kubernetes.io/name: prometheus-blackbox-exporter }
+        - ipBlock: { cidr: 10.42.0.1/32 } # node gateway (kubelet probes)
+      ports:
+        - port: 8080

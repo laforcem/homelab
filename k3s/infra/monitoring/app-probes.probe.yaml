@@ -90,3 +90,18 @@ spec:
     staticConfig:
       static:
         - http://actual.actual:5006/health
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: simplefin-bridge
+  namespace: monitoring
+spec:
+  interval: 1m
+  module: http_2xx
+  prober:
+    url: prometheus-blackbox-exporter.monitoring:9115
+  targets:
+    staticConfig:
+      static:
+        - http://simplefin-bridge.actual:8080/healthz

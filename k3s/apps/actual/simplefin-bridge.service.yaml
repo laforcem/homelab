@@ -1,0 +1,16 @@
+# Fixed address: Actual refuses private SimpleFIN servers unless their IP is in
+# ACTUAL_SIMPLEFIN_ALLOWED_NETWORKS (actual.deployment.yaml). The low /24 is the
+# part of the service range Kubernetes keeps clear of automatic assignment.
+apiVersion: v1
+kind: Service
+metadata:
+  name: simplefin-bridge
+  namespace: actual
+spec:
+  clusterIP: 10.43.0.50
+  selector:
+    app: simplefin-bridge
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
