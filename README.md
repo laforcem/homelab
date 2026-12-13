@@ -1,5 +1,8 @@
 # Homelab
 
+> [!NOTE]
+> An AI agent wrote this README. I plan to replace it with one I write myself.
+
 My photos, music, budget, recipes, and more, served from one small computer at home.
 
 This repo holds the configuration behind it. Merging an app change to `main` puts it live at home within minutes.
