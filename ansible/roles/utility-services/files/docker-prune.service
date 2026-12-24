@@ -9,3 +9,7 @@ Type=oneshot
 # Volumes are left alone.
 ExecStart=/usr/bin/docker image prune --all --force --filter until=168h
 ExecStart=/usr/bin/docker builder prune --all --force --filter until=168h
+# doco-cd builds through its own BuildKit container, which the line above
+# never touches; its cache grew unbounded (7.7 GB on warden, 2026-12).
+# Leading "-": hosts where doco-cd hasn't built anything have no such container.
+ExecStart=-/usr/bin/docker exec buildx_buildkit_default buildctl prune --keep-storage 2000
