@@ -76,6 +76,7 @@ Trusted VLAN 10. Routes are internal (`*.lan.$DOMAIN`).
 | music-assistant | `mass.lan.$DOMAIN` |
 | mere-medical | `med.lan.$DOMAIN` |
 | openclaw (runs on `valet`) | `openclaw.lan.$DOMAIN` |
+| career-ops dashboard (runs on `valet`) | `career.lan.$DOMAIN`, behind basic auth |
 | audiomuse-ai (runs on `chimaera`) | `audiomuse.lan.$DOMAIN` |
 | Flux dashboard (runs on `chimaera`) | `flux.lan.$DOMAIN`, behind basic auth |
 | caddy, doco-cd, docker-socket-proxy, oci-backup, porkbun-ddns, ppld-calendar, router-sync, steamdeck-monitor, icloudpd, icloudpd-telegram-bot, monitoring-prometheus, monitoring-node-exporter, monitoring-cadvisor, monitoring-adguard-exporter | None |
@@ -127,7 +128,7 @@ DMZ VLAN 40, k3s. The router forwards ports 80 and 443 here (set in the router G
 
 ### valet
 
-Trusted VLAN 10, not on the tailnet (remote access goes through warden's subnet route). It runs OpenClaw directly on the host, not in Docker, on port 18789. Warden proxies it.
+Trusted VLAN 10, not on the tailnet (remote access goes through warden's subnet route). It runs OpenClaw directly on the host, not in Docker, on port 18789. It also runs the career-ops dashboard on port 3000, which has no login of its own. Warden proxies both, and ufw allows both ports from warden only.
 
 ### mrgutsy
 

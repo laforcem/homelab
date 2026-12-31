@@ -57,6 +57,18 @@
         reverse_proxy 192.168.40.10:30200
     }
 
+    @career host career.lan.{$DOMAIN}
+    handle @career {
+        # career-ops dashboard on valet. It has no login of its own and can start
+        # AI runs. valet's ufw allows the port from warden only, so like the Flux
+        # dashboard, anything on warden or routed through it skips this login.
+        # Same password as Flux, user name: career.
+        basic_auth {
+            career {$FLUX_UI_HASH}
+        }
+        reverse_proxy 192.168.10.14:3000
+    }
+
     @mass host mass.lan.{$DOMAIN}
     handle @mass {
         # Host-network container; ufw allows 8095 from caddy-internal only.
