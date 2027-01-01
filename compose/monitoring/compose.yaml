@@ -18,7 +18,7 @@ networks:
 
 services:
   prometheus:
-    image: prom/prometheus:v3.16.0
+    image: prom/prometheus:v3.17.0
     container_name: monitoring-prometheus
     restart: unless-stopped
     command:
@@ -53,7 +53,7 @@ services:
     mem_limit: 64m
 
   cadvisor:
-    image: ghcr.io/google/cadvisor:v0.61.1
+    image: ghcr.io/google/cadvisor:v0.62.0
     container_name: monitoring-cadvisor
     restart: unless-stopped
     command:
@@ -87,7 +87,7 @@ services:
     mem_limit: 64m
 
   grafana:
-    image: grafana/grafana:13.3.2
+    image: grafana/grafana:13.4.1
     container_name: monitoring-grafana
     restart: unless-stopped
     environment:
